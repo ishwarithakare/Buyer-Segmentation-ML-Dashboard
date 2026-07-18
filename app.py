@@ -247,157 +247,157 @@ if uploaded_file is not None:
 
 
 # Buyer Segmentation by Cluster
-# ==========================
-
-st.subheader("📊 Buyer Segmentation by Cluster")
-
-# Count buyers in each cluster
-cluster_count = (
-    df["Cluster"]
-    .value_counts()
-    .sort_index()
-    .reset_index()
-)
-
-cluster_count.columns = ["Cluster", "Buyers"]
-
-# Convert Cluster to text so Plotly treats it as categories
-cluster_count["Cluster"] = cluster_count["Cluster"].astype(str)
-
-fig = px.bar(
-    cluster_count,
-    x="Cluster",
-    y="Buyers",
-    color="Cluster",
-    text="Buyers",
-    title="Buyer Distribution Across Clusters",
-    color_discrete_sequence=px.colors.qualitative.Set2
- )
-
-fig.update_traces(
-       textposition="outside",
-       textfont_size=14
-)
-
-fig.update_layout(
-    xaxis_title="Buyer Cluster",
-    yaxis_title="Number of Buyers",
-    title_x=0.25,
-    showlegend=False,
-    template="plotly_white"
-)
-
-st.plotly_chart(fig, use_container_width=True)
-
-    # Cluster Profile Analysis
-st.subheader("Cluster Profile Analysis")
-
-cluster_profile = df.groupby("Cluster")[["age", "floor_area_sqft", "satisfaction_score"]].mean()
-
-st.dataframe(cluster_profile) 
-
-    # Cluster Filter
-st.subheader("Explore Individual Buyer Segment")
-
-st.sidebar.markdown("---")
-st.sidebar.subheader("🔍 Filter Buyers")
-
-selected_cluster = st.sidebar.multiselect(
-      "Buyer Cluster",
-       sorted(df["Cluster"].unique()),
-       default=sorted(df["Cluster"].unique())
-)
-
-selected_gender = st.sidebar.multiselect(
-       "Gender",
-       sorted(df["gender"].unique()),
-       default=sorted(df["gender"].unique())
+# ==========================   
+if uploaded_file is not None:
+        st.subheader("📊 Buyer Segmentation by Cluster")
+    
+           # Count buyers in each cluster
+        cluster_count = (
+           df["Cluster"]
+           .value_counts()
+           .sort_index()
+           .reset_index()
+        )
+    
+    cluster_count.columns = ["Cluster", "Buyers"]
+    
+    # Convert Cluster to text so Plotly treats it as categories
+    cluster_count["Cluster"] = cluster_count["Cluster"].astype(str)
+    
+    fig = px.bar(
+        cluster_count,
+        x="Cluster",
+        y="Buyers",
+        color="Cluster",
+        text="Buyers",
+        title="Buyer Distribution Across Clusters",
+        color_discrete_sequence=px.colors.qualitative.Set2
+     )
+    
+    fig.update_traces(
+           textposition="outside",
+           textfont_size=14
     )
-
-selected_country = st.sidebar.multiselect(
-       "Country",
-       sorted(df["country"].unique()),
-       default=sorted(df["country"].unique())
+    
+    fig.update_layout(
+        xaxis_title="Buyer Cluster",
+        yaxis_title="Number of Buyers",
+        title_x=0.25,
+        showlegend=False,
+        template="plotly_white"
     )
-
-selected_loan = st.sidebar.multiselect( 
-   
-      "Loan Applied",
-       sorted(df["loan_applied"].unique()),
-       default=sorted(df["loan_applied"].unique())
+    
+    st.plotly_chart(fig, use_container_width=True)
+    
+        # Cluster Profile Analysis
+    st.subheader("Cluster Profile Analysis")
+    
+    cluster_profile = df.groupby("Cluster")[["age", "floor_area_sqft", "satisfaction_score"]].mean()
+    
+    st.dataframe(cluster_profile) 
+    
+        # Cluster Filter
+    st.subheader("Explore Individual Buyer Segment")
+    
+    st.sidebar.markdown("---")
+    st.sidebar.subheader("🔍 Filter Buyers")
+    
+    selected_cluster = st.sidebar.multiselect(
+          "Buyer Cluster",
+           sorted(df["Cluster"].unique()),
+           default=sorted(df["Cluster"].unique())
     )
-
-filtered_data = df[
-    (df["Cluster"].isin(selected_cluster)) &
-    (df["gender"].isin(selected_gender)) &
-    (df["country"].isin(selected_country)) &
-    (df["loan_applied"].isin(selected_loan))
-]
-
-st.info(f"📊 Filtered Buyers: {filtered_data.shape[0]}")
-
-st.dataframe(filtered_data.head(20))  
-
-    # Download Filtered Data
-
-st.subheader("Download Cluster Data")
-
-csv = filtered_data.to_csv(index=False)
-
-st.download_button(
-    label="Download Selected Cluster Data",
-    data=csv,
-    file_name=f"Cluster_{selected_cluster}_buyers.csv",
-    mime="text/csv"
-)
-    # Acquisition Purpose Analysis
-st.subheader("Buyer Purpose Distribution")
-
-purpose_count = filtered_data["acquisition_purpose"].value_counts()
-
-st.bar_chart(purpose_count) 
-
-     # Satisfaction Score Analysis
-st.subheader("Customer Satisfaction Analysis")
-
-satisfaction_count = filtered_data["satisfaction_score"].value_counts().sort_index()
-
-st.bar_chart(satisfaction_count)
-     
+    
+    selected_gender = st.sidebar.multiselect(
+           "Gender",
+           sorted(df["gender"].unique()),
+           default=sorted(df["gender"].unique())
+        )
+    
+    selected_country = st.sidebar.multiselect(
+           "Country",
+           sorted(df["country"].unique()),
+           default=sorted(df["country"].unique())
+        )
+    
+    selected_loan = st.sidebar.multiselect( 
+       
+          "Loan Applied",
+           sorted(df["loan_applied"].unique()),
+           default=sorted(df["loan_applied"].unique())
+        )
+    
+    filtered_data = df[
+        (df["Cluster"].isin(selected_cluster)) &
+        (df["gender"].isin(selected_gender)) &
+        (df["country"].isin(selected_country)) &
+        (df["loan_applied"].isin(selected_loan))
+    ]
+    
+    st.info(f"📊 Filtered Buyers: {filtered_data.shape[0]}")
+    
+    st.dataframe(filtered_data.head(20))  
+    
+        # Download Filtered Data
+    
+    st.subheader("Download Cluster Data")
+    
+    csv = filtered_data.to_csv(index=False)
+    
+    st.download_button(
+        label="Download Selected Cluster Data",
+        data=csv,
+        file_name=f"Cluster_{selected_cluster}_buyers.csv",
+        mime="text/csv"
+    )
+        # Acquisition Purpose Analysis
+    st.subheader("Buyer Purpose Distribution")
+    
+    purpose_count = filtered_data["acquisition_purpose"].value_counts()
+    
+    st.bar_chart(purpose_count) 
+    
+         # Satisfaction Score Analysis
+    st.subheader("Customer Satisfaction Analysis")
+    
+    satisfaction_count = filtered_data["satisfaction_score"].value_counts().sort_index()
+    
+    st.bar_chart(satisfaction_count)
          
-    # Dataset information
-st.subheader("Dataset Shape")
-st.write("Number of Rows:", df.shape[0])
-st.write("Number of Columns:", df.shape[1])  
-
-    # Project Methodology
-
-st.sidebar.markdown("---")
-
-with st.sidebar.expander("📌 Project Methodology"):
-
-    st.write(
-    """
-    **Machine Learning Workflow**
-
-    **1. Data Collection**
-    - Real estate buyer dataset
-
-    **2. Data Preprocessing**
-    - Data cleaning
-    - Encoding categorical variables
-    - Feature scaling
-
-    **3. Machine Learning Models**
-    - K-Means Clustering
-    - Hierarchical Clustering
-
-    **4. Analysis**
-    - Buyer segmentation
-    - Investment profiling
-    - Business insights
-
-    **5. Dashboard**
-    - Interactive visualization using Streamlit
-    """
-    )
+             
+        # Dataset information
+    st.subheader("Dataset Shape")
+    st.write("Number of Rows:", df.shape[0])
+    st.write("Number of Columns:", df.shape[1])  
+    
+        # Project Methodology
+    
+    st.sidebar.markdown("---")
+    
+    with st.sidebar.expander("📌 Project Methodology"):
+    
+        st.write(
+        """
+        **Machine Learning Workflow**
+    
+        **1. Data Collection**
+        - Real estate buyer dataset
+    
+        **2. Data Preprocessing**
+        - Data cleaning
+        - Encoding categorical variables
+        - Feature scaling
+    
+        **3. Machine Learning Models**
+        - K-Means Clustering
+        - Hierarchical Clustering
+    
+        **4. Analysis**
+        - Buyer segmentation
+        - Investment profiling
+        - Business insights
+    
+        **5. Dashboard**
+        - Interactive visualization using Streamlit
+        """
+        )
